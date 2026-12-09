@@ -148,7 +148,7 @@ function renderShop() {
   });
 }
 function renderBench() {
-  const box = document.getElementById("benchSlots"); box.innerHTML = "";
+  const box = document.getElementById("benchRow"); box.innerHTML = "";
   state.bench.forEach(u => {
     const champ = champById(u.champId), div = document.createElement("div");
     div.className = "card unit" + (state.selectedUid === u.uid ? " selected" : "");

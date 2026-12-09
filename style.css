@@ -1,0 +1,37 @@
+:root {
+  --bg: #070a14; --panel: #10172b; --panel2: #161f38;
+  --accent: #4da3ff; --gold: #ffd166; --text: #e8ecf8; --muted: #8891ad;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--text); font-family: "Segoe UI", system-ui, -apple-system, sans-serif; overflow: hidden; }
+#app { position: relative; width: 100vw; height: 100vh; display: flex; flex-direction: column; }
+#board3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#topBar { position: relative; z-index: 5; display: flex; justify-content: center; gap: 10px; padding: 10px; flex-wrap: wrap; pointer-events: none; }
+.stat { pointer-events: auto; background: rgba(16,23,43,.9); border: 1px solid #253357; border-radius: 10px; padding: 6px 14px; font-size: 13px; backdrop-filter: blur(4px); }
+.stat b { color: var(--gold); } .stat.hp b { color: #ff6b6b; } .stat.round b { color: var(--accent); }
+#traitPanel { position: absolute; top: 54px; left: 10px; z-index: 5; background: rgba(16,23,43,.9); border: 1px solid #253357; border-radius: 10px; padding: 8px 10px; width: 170px; max-height: 60vh; overflow-y: auto; font-size: 12px; }
+.trait { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid #1c2744; }
+.traitEmpty { color: var(--muted); font-size: 11px; } .tname { color: #cfe0ff; } .tcount { color: var(--muted); }
+#bottomPanel { position: absolute; bottom: 0; left: 0; right: 0; z-index: 5; background: linear-gradient(180deg, rgba(7,10,20,0) 0%, rgba(7,10,20,.95) 25%); padding: 10px 14px 14px; }
+#shopRow { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+#shopSlots { display: flex; gap: 8px; flex: 1; overflow-x: auto; }
+.card { background: var(--panel); border: 2px solid #334066; border-radius: 10px; padding: 8px; min-width: 112px; cursor: pointer; transition: transform .12s; user-select: none; }
+.card:hover { transform: translateY(-3px); } .card.empty { background: #0c1120; border-style: dashed; cursor: default; min-height: 70px; } .card.selected { outline: 2px solid var(--gold); }
+.cost { font-size: 11px; color: var(--gold); font-weight: 600; } .cname { font-size: 13px; font-weight: 600; margin: 2px 0; } .ctraits { font-size: 10px; color: var(--muted); } .stars { color: var(--gold); font-size: 12px; }
+.sellBtn { margin-top: 4px; font-size: 10px; background: #3a1e26; color: #ff9b9b; border: 1px solid #5c2a35; border-radius: 6px; padding: 2px 6px; cursor: pointer; }
+button.action { background: var(--panel2); color: var(--text); border: 1px solid #334066; border-radius: 8px; padding: 8px 12px; font-size: 12px; cursor: pointer; white-space: nowrap; }
+button.action:hover { border-color: var(--accent); } button.action:disabled { opacity: .4; cursor: default; }
+#benchRow { display: flex; gap: 8px; overflow-x: auto; min-height: 70px; }
+#startBtn { background: linear-gradient(135deg, #2a6bff, #1746a2); font-weight: 700; padding: 10px 20px; }
+#msgFlash { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); z-index: 20; background: rgba(20,10,10,.9); border: 1px solid #ff6b6b; color: #ffd1d1; padding: 8px 16px; border-radius: 8px; opacity: 0; transition: opacity .3s; pointer-events: none; font-size: 13px; }
+.banner { position: absolute; top: 70px; left: 50%; transform: translateX(-50%); z-index: 20; padding: 10px 24px; border-radius: 10px; font-weight: 700; font-size: 16px; opacity: 0; transition: opacity .3s; pointer-events: none; }
+.banner.win { background: rgba(28,75,38,.9); border: 1px solid #3fdc6a; color: #baffc9; } .banner.lose { background: rgba(75,28,32,.9); border: 1px solid #dc3f3f; color: #ffbaba; }
+#gameOver { display: none; position: absolute; inset: 0; z-index: 30; background: rgba(5,7,14,.92); align-items: center; justify-content: center; flex-direction: column; gap: 12px; text-align: center; }
+#gameOver h1 { color: #ff6b6b; margin: 0; }
+@media (max-width: 700px) {
+  #shopRow { flex-wrap: wrap; }
+  #shopSlots { order: 1; flex-basis: 100%; }
+  #traitPanel { top: 64px; width: 145px; }
+  .stat { padding: 5px 8px; font-size: 11px; }
+}

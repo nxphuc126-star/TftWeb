@@ -9,8 +9,7 @@ function streakBonus(streak) {
   return bonus;
 }
 function roundIncome(state) {
-  const base = 5, win = state.lastResult === "win" ? 1 : 0;
-  return base + interestFor(state.gold) + streakBonus(state.streak) + win;
+  return 5 + interestFor(state.gold) + streakBonus(state.streak) + (state.lastResult === "win" ? 1 : 0);
 }
 function xpNeededForNext(level) {
   if (level >= XP_TO_LEVEL.length - 1) return Infinity;
@@ -22,6 +21,4 @@ function addXp(state, amount) {
     state.xp -= xpNeededForNext(state.level); state.level++;
   }
 }
-function maxBoardSlots(level) {
-  return BOARD_SLOTS_BY_LEVEL[Math.min(level, BOARD_SLOTS_BY_LEVEL.length - 1)];
-}
+function maxBoardSlots(level) { return BOARD_SLOTS_BY_LEVEL[Math.min(level, BOARD_SLOTS_BY_LEVEL.length - 1)]; }

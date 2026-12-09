@@ -13,7 +13,9 @@ function initScene(canvas) {
   const dir = new THREE.DirectionalLight(0xffffff, 1.1); dir.position.set(6, 12, 4); scene.add(dir);
   const rim = new THREE.PointLight(0x66ccff, 0.8, 30); rim.position.set(-6, 6, -6); scene.add(rim);
   buildBoard(); raycaster = new THREE.Raycaster(); mouse = new THREE.Vector2();
-  window.addEventListener("resize", resizeRenderer); canvas.addEventListener("click", onBoardClick); animate();
+  window.addEventListener("resize", resizeRenderer);
+  window.addEventListener("orientationchange", () => { setTimeout(resizeRenderer, 50); setTimeout(resizeRenderer, 300); });
+  canvas.addEventListener("click", onBoardClick); animate();
 }
 function resizeRenderer() {
   if (!renderer) return;
@@ -22,7 +24,8 @@ function resizeRenderer() {
 }
 function hexPosition(row, col, side) {
   const xOff = row % 2 === 0 ? 0 : HEX_W / 2;
-  return { x: col * HEX_W + xOff - (COLS * HEX_W) / 2, z: side === "player" ? 2 + row * (HEX_R * 1.5) : -(2 + row * (HEX_R * 1.5)) };
+  const x = col * HEX_W + xOff - (COLS * HEX_W) / 2, zBase = row * (HEX_R * 1.5);
+  return { x, z: side === "player" ? 2 + zBase : -(2 + zBase) };
 }
 function hexGeometry() { return new THREE.CylinderGeometry(HEX_R * 0.92, HEX_R * 0.92, 0.3, 6); }
 function buildBoard() {
@@ -44,9 +47,11 @@ function starColor(star) { return star >= 3 ? 0xffd700 : star === 2 ? 0xc0c0ff :
 function makeUnitMesh(unit) {
   const champ = champById(unit.champId), group = new THREE.Group();
   const bodyH = 0.9 + champ.cost * 0.12 + (unit.star - 1) * 0.15;
-  const body = new THREE.Mesh(new THREE.ConeGeometry(0.45, bodyH, 6), new THREE.MeshStandardMaterial({ color: champ.color, roughness: 0.4, metalness: 0.3 }));
+  const body = new THREE.Mesh(new THREE.ConeGeometry(0.45, bodyH, 6),
+    new THREE.MeshStandardMaterial({ color: champ.color, roughness: 0.4, metalness: 0.3 }));
   body.position.y = bodyH / 2 + 0.15; group.add(body);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.05, 8, 24), new THREE.MeshStandardMaterial({ color: starColor(unit.star), emissive: starColor(unit.star), emissiveIntensity: 0.6 }));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.05, 8, 24),
+    new THREE.MeshStandardMaterial({ color: starColor(unit.star), emissive: starColor(unit.star), emissiveIntensity: 0.6 }));
   ring.rotation.x = Math.PI / 2; ring.position.y = 0.2; group.add(ring);
   const barBg = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.1), new THREE.MeshBasicMaterial({ color: 0x222222 }));
   barBg.position.y = bodyH + 0.5; group.add(barBg);
@@ -56,14 +61,12 @@ function makeUnitMesh(unit) {
   group.userData = { kind: "unit", uid: unit.uid }; return group;
 }
 function placeUnitMesh(unit, tile, side) {
-  removeUnitMesh(unit.uid); const mesh = makeUnitMesh(unit);
-  const pos = hexPosition(tile.row, tile.col, side);
+  removeUnitMesh(unit.uid); const mesh = makeUnitMesh(unit), pos = hexPosition(tile.row, tile.col, side);
   mesh.position.set(pos.x, 0.15, pos.z); if (side === "enemy") mesh.rotation.y = Math.PI;
   scene.add(mesh); unitMeshes[unit.uid] = mesh; return mesh;
 }
 function removeUnitMesh(uid) {
-  const mesh = unitMeshes[uid];
-  if (mesh) { scene.remove(mesh); delete unitMeshes[uid]; }
+  const m = unitMeshes[uid]; if (m) { scene.remove(m); delete unitMeshes[uid]; }
   delete hpBars[uid];
 }
 function setHpBar(uid, ratio) {
@@ -89,8 +92,7 @@ function highlightTile(tile, on) {
   tile.mesh.material.emissiveIntensity = on ? 0.6 : 0;
 }
 function animate() {
-  animId = requestAnimationFrame(animate);
-  const t = performance.now() * 0.001;
+  animId = requestAnimationFrame(animate); const t = performance.now() * 0.001;
   Object.values(unitMeshes).forEach((m, i) => { m.position.y = 0.15 + Math.sin(t * 2 + i) * 0.03; m.rotation.y += 0.004; });
   renderer.render(scene, camera);
 }

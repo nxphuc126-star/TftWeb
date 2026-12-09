@@ -1,15 +1,11 @@
 // ===== TRẠNG THÁI & ĐIỀU PHỐI GAME =====
-
 let uidCounter = 1;
 function nextUid() { return "u" + (uidCounter++); }
-
 const state = {
-  gold: 10, level: 1, xp: 0, hp: 100, round: 1, streak: 0,
-  lastResult: null, shop: [null, null, null, null, null],
-  bench: [], board: [], selectedUid: null, phase: "prep",
+  gold: 10, level: 1, xp: 0, hp: 100, round: 1, streak: 0, lastResult: null,
+  shop: [null, null, null, null, null], bench: [], board: [], selectedUid: null, phase: "prep",
 };
 let selectedTile = null;
-
 function rollShop() {
   const odds = SHOP_ODDS[Math.min(state.level - 1, SHOP_ODDS.length - 1)];
   const byCost = {};
@@ -26,8 +22,7 @@ function buyChamp(slotIdx) {
   const champId = state.shop[slotIdx]; if (!champId) return;
   const champ = champById(champId);
   if (state.gold < champ.cost) return flashMsg("Không đủ vàng!");
-  const totalSlots = maxBoardSlots(state.level);
-  if (state.bench.length + state.board.length >= 9 + totalSlots) return flashMsg("Đầy quân!");
+  if (state.bench.length >= 9) return flashMsg("Băng ghế đầy!");
   state.gold -= champ.cost; state.shop[slotIdx] = null;
   state.bench.push({ uid: nextUid(), champId, star: 1 });
   tryCombine(champId); renderAll();
@@ -84,8 +79,7 @@ function doReroll() {
 function startCombat() {
   if (state.board.length === 0) return flashMsg("Cần xếp ít nhất 1 tướng!");
   state.phase = "combat"; renderAll(); showEnemyTiles(true);
-  const result = simulateRound(state.board, state.round);
-  const botMeshes = [];
+  const result = simulateRound(state.board, state.round), botMeshes = [];
   result.botUnits.forEach((u, i) => {
     const tile = enemyTiles[i % enemyTiles.length];
     placeUnitMesh(u, tile, "enemy"); botMeshes.push(u.uid); setHpBar(u.uid, 1);
@@ -94,8 +88,8 @@ function startCombat() {
   const duration = 2200, start = performance.now();
   function tick(now) {
     const frac = Math.min(1, (now - start) / duration);
-    const loserUnits = result.win ? result.botUnits : state.board;
-    loserUnits.forEach(u => setHpBar(u.uid, 1 - frac));
+    const losers = result.win ? result.botUnits : state.board;
+    losers.forEach(u => setHpBar(u.uid, 1 - frac));
     if (frac < 1) requestAnimationFrame(tick); else finishCombat(result, botMeshes);
   }
   requestAnimationFrame(tick);
@@ -106,7 +100,7 @@ function finishCombat(result, botMeshes) {
   state.streak = result.win ? Math.max(1, state.streak + 1) : Math.min(-1, state.streak - 1);
   if (!result.win) state.hp -= result.damage;
   const income = roundIncome(state); state.gold = Math.min(70, state.gold + income);
-  state.round += 1; state.phase = "prep"; showResultBanner(result, income);
+  state.round++; state.phase = "prep"; showResultBanner(result, income);
   if (state.hp <= 0) { showGameOver(); return; }
   rollShop(); renderAll();
 }

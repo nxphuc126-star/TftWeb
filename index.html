@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Đấu Trường Chiến Thuật 3D</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="app">
+  <canvas id="board3d"></canvas>
+  <div id="topBar">
+    <div class="stat gold">Vàng: <b id="goldVal">0</b></div>
+    <div class="stat">Cấp: <b id="levelVal">1</b> (<span id="xpVal">0/2</span>)</div>
+    <div class="stat hp">Máu: <b id="hpVal">100</b></div>
+    <div class="stat round">Vòng: <b id="roundVal">1</b></div>
+    <div class="stat">Quân: <b id="slotsVal">0/1</b></div>
+  </div>
+  <div id="traitPanel"></div>
+  <div id="msgFlash"></div>
+  <div id="resultBanner" class="banner"></div>
+  <div id="bottomPanel">
+    <div id="shopRow">
+      <div id="shopSlots"></div>
+      <button class="action" id="rerollBtn">Làm mới (2v)</button>
+      <button class="action" id="xpBtn">Mua XP (4v)</button>
+      <button class="action" id="startBtn">⚔ Vào trận</button>
+    </div>
+    <div id="benchRow"></div>
+  </div>
+  <div id="gameOver">
+    <h1>GAME OVER</h1>
+    <p>Bạn trụ được đến vòng <span class="goRound">1</span></p>
+    <button class="action" id="restartBtn">Chơi lại</button>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/economy.js"></script>
+<script src="js/board.js"></script>
+<script src="js/combat.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
